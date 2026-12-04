@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from itertools import count
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from notes_api.models import Note, NoteCreate
+from pydantic import BaseModel, Field
+from typing import Annotated
 
 app = FastAPI()
 
@@ -25,3 +27,23 @@ def create_note(note_in : NoteCreate):
     )
     notes[note.id] = note
     return note
+
+
+@app.get("/notes")
+def list_notes(
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    search: str | None = None,
+) -> list[Note]:
+    results = list(notes.values())
+
+    if search is not None:
+        results = [note for note in results if search.lower() in note.title.lower()]
+
+    return results[:limit]
+
+
+@app.get("/notes/{note_id}")
+def view_notes(note_id: int):
+
+    if note_id in notes:
+        return notes[note_id]

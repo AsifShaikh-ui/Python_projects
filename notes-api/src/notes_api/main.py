@@ -76,7 +76,7 @@ def update_note(note_id: int, note_update: NoteUpdate) -> Note:
         raise NoteNotFoundError(note_id)
 
     changes = note_update.model_dump(exclude_unset=True, exclude_none=True)
-    update_note = notes[note_id].model_cop(update=changes)
+    update_note = notes[note_id].model_copy(update=changes)
     notes[note_id] = update_note
     return update_note
 

@@ -39,4 +39,4 @@ async def unexpected_erorr_handler(request: Request, exc: Exception) -> JSONResp
 def register_all_handlers(app: FastAPI) -> None:
     app.add_exception_handler(NoteNotFoundError, note_not_found_error)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
-    app.add_exception_handler_(Exception, unexpected_erorr_handler)
+    app.add_exception_handler(Exception, unexpected_erorr_handler)

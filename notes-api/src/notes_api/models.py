@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Annotated
+from typing import Annotated, Optional
 from datetime import datetime
 
 class NoteCreate(BaseModel):
@@ -9,3 +9,7 @@ class NoteCreate(BaseModel):
 class Note(NoteCreate):
     id : int
     created_at : datetime
+
+class NoteUpdate(BaseModel):
+    title : Annotated[str, Field(min_length=1, max_length=100)] | None = None
+    content : Annotated[str, Field(min_length=1)] | None = None

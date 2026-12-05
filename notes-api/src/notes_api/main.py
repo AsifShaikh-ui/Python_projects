@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from itertools import count
-from fastapi import FastAPI, Query
-from notes_api.models import Note, NoteCreate
+from fastapi import FastAPI, Query, HTTPException
+from notes_api.models import Note, NoteCreate, NoteUpdate
 from pydantic import BaseModel, Field
 from typing import Annotated
 
@@ -43,7 +43,37 @@ def list_notes(
 
 
 @app.get("/notes/{note_id}")
-def view_notes(note_id: int):
+def get_note(note_id: int):
 
-    if note_id in notes:
-        return notes[note_id]
+    if note_id not in notes:
+        raise HTTPException(status_code=404, detail= f"Note {note_id} not found")
+    return notes[note_id]
+
+@app.delete("/notes/{note_id}", status_code=204)
+def delete_note(note_id: int) -> None:
+
+    if note_id not in notes:
+        raise HTTPException(status_code=404, detail= f"Note {note_id} not found")
+    del notes[note_id]
+
+@app.put("/notes/{note_id}") 
+def replace_note(note_id : int, note_in: NoteCreate) -> Note:
+
+    if note_id not in notes:
+        raise HTTPException(status_code=404, detail= f"Note {note_id} not found")
+
+    update_note = notes[note_id].model_copy(update=note_in.model_dump())
+    notes[note_id] = update_note
+    return update_note
+
+@app.patch("/notes/{note_id}")
+def update_note(note_id: int, note_update: NoteUpdate) -> Note:
+
+    if note_id not in notes:
+        raise HTTPException(status_code=404, detail= f"Note {note_id} not found")
+
+    changes = note_update.model_dump(exclude_unset=True, exclude_none=True)
+    update_note = notes[note_id].model_cop(update=changes)
+    notes[note_id] = update_note
+    return update_note
+
